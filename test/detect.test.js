@@ -5084,6 +5084,16 @@ test("placeholder-label reads a label carried by the form item", () => {
   assert.deepStrictEqual(rulesFor('<Form.Item label=""><Input placeholder="you@x.com" /></Form.Item>\n', "a.tsx"), ["placeholder-label"]);
 });
 
+test("placeholder-label reads the label of a Fluent UI <Field> wrapper (issue #1878)", () => {
+  const rulesFor = (src) => scanSource(src, "a.tsx", { kind: "web" }).map((f) => f.rule);
+  assert.deepStrictEqual(rulesFor('<Field label="Name" hint="Your full name">\n  <Input placeholder="Ada Lovelace" />\n</Field>\n'), []);
+  assert.deepStrictEqual(rulesFor('<Field label="Bio">\n  <Textarea placeholder="A line about you" />\n</Field>\n'), []);
+  // A <Field> with no label, an empty one, and Formik's self-closing <Field> still report.
+  assert.deepStrictEqual(rulesFor('<Field hint="Your full name">\n  <Input placeholder="Ada Lovelace" />\n</Field>\n'), ["placeholder-label"]);
+  assert.deepStrictEqual(rulesFor('<Field label="">\n  <Input placeholder="Ada Lovelace" />\n</Field>\n'), ["placeholder-label"]);
+  assert.deepStrictEqual(rulesFor('<Field name="email" placeholder="you@example.com" />\n'), ["placeholder-label"]);
+});
+
 test("placeholder-label recognizes bound Vue form item labels (issue #1765)", () => {
   const hits = (src) => scanSource(src, "a.vue", { kind: "web" }).filter((f) => f.rule === "placeholder-label").length;
   for (const [wrapper, field] of [
