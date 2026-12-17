@@ -5096,6 +5096,12 @@ test("placeholder-label reads the label of a Fluent UI <Field> wrapper (issue #1
   const vue = (src) => scanSource(src, "a.vue", { kind: "web" }).map((f) => f.rule);
   assert.deepStrictEqual(vue('<el-form-item :label="name"><Field name="email" placeholder="Email" /></el-form-item>\n'), []);
   assert.deepStrictEqual(vue('<el-form-item :label="group"><el-form-item><el-input placeholder="Email" /></el-form-item></el-form-item>\n'), ["placeholder-label"]);
+  // Many unclosed tags that all end at one far "/>" stay fast and keep reporting.
+  for (const tag of ["<Field ", "<el-form-item "]) {
+    const started = Date.now();
+    assert.deepStrictEqual(vue(`<el-form-item :label="name"><el-input placeholder="x" />${tag.repeat(20000)}/></el-form-item>\n`), ["placeholder-label"]);
+    assert.ok(Date.now() - started < 5000, `took ${Date.now() - started} ms`);
+  }
 });
 
 test("placeholder-label recognizes bound Vue form item labels (issue #1765)", () => {
