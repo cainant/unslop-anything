@@ -8316,7 +8316,9 @@ const rules = [
           // A shared label for a group (or a nested form item) does not name each control.
           const body = code.slice(tagClose + 1, close);
           const fields = matches(boundFormFields, body);
-          if (fields.next().done || !fields.next().done || !matches(formItems, body).next().done) continue;
+          // A self-closing <Field /> is the control itself, not a nested form item (issue #1878).
+          const nested = [...matches(formItems, body)].some((f) => body[tagEnd(body, f.index + f[0].length) - 1] !== "/");
+          if (fields.next().done || !fields.next().done || nested) continue;
         }
         wrapped.push([m.index, close]);
       }

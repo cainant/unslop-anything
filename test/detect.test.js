@@ -5092,6 +5092,10 @@ test("placeholder-label reads the label of a Fluent UI <Field> wrapper (issue #1
   assert.deepStrictEqual(rulesFor('<Field hint="Your full name">\n  <Input placeholder="Ada Lovelace" />\n</Field>\n'), ["placeholder-label"]);
   assert.deepStrictEqual(rulesFor('<Field label="">\n  <Input placeholder="Ada Lovelace" />\n</Field>\n'), ["placeholder-label"]);
   assert.deepStrictEqual(rulesFor('<Field name="email" placeholder="you@example.com" />\n'), ["placeholder-label"]);
+  // A self-closing <Field /> inside a bound form item is the labelled control, not a nested wrapper.
+  const vue = (src) => scanSource(src, "a.vue", { kind: "web" }).map((f) => f.rule);
+  assert.deepStrictEqual(vue('<el-form-item :label="name"><Field name="email" placeholder="Email" /></el-form-item>\n'), []);
+  assert.deepStrictEqual(vue('<el-form-item :label="group"><el-form-item><el-input placeholder="Email" /></el-form-item></el-form-item>\n'), ["placeholder-label"]);
 });
 
 test("placeholder-label recognizes bound Vue form item labels (issue #1765)", () => {
